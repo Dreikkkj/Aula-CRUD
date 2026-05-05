@@ -1,22 +1,15 @@
-<?php 
+<?php
 
-require_once 'crud.php'; 
-print '<table border=1>
-<tr>
-<th>ID</th>
-<th>Título</th>
-</tr>';
+require_once 'crud.php';
 
-$livros =  readAll($pdo, 'livros', 'preco < 50 and id < 50');
-// print_r($livros);
-foreach ($livros as $livro){
-    echo "<tr><td>".$livro['id']."</td><td>" .$livro['titulo'] . "</td></tr>";
-}
-
-print "</table>";
-
-$livro = read($pdo, 'livros', 'id = 674');
+$livro = read($pdo, 'livros', 'id = ' . $_GET['id']);
 if ($livro) {
-    echo '<p>O livro em questão é: '.$livro
-    ['titulo'].'</p>';
+        echo "Livro encontrado: ID = ".$livro['id'] . "<br>Título = " . $livro['titulo'] . "<br> Autor = " . $livro['autor'] . "<br> Preço = R$ "   . $livro['preco'] . "<br>
+        Situação: " . $livro['situacao'] ."<br>Categoria: " . $livro['categoria'] . '</p>';
+    
+    if (!empty($livro['capa'])) {
+        echo '<img src="' . $livro['capa'] . '" width="100" height="150" />';
+    } else {
+        echo 'Sem capa';
+    }
 }

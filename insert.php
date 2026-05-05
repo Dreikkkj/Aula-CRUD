@@ -2,13 +2,44 @@
 require_once 'crud.php';
 
 $novoLivro = [
-    'titulo' => 'PHP for Dummies',
-    'isbn' => '1234567890',
-    'autor' => 'John Doe',
-    'preco' => 299.99,
-    'situacao' => 'disponível',
-    'categoria' => 'programação' 
+    'titulo' => $_POST['titulo'],
+    'isbn' => $_POST['idlivro'],
+    'autor' => $_POST['autor'],
+    'preco' => $_POST['preco'],
+    'situacao' => $_POST['status'],
+    'categoria' => $_POST['categoria'],
+    'capa' => ''
 ];
 
 $idLivroNovo = create($pdo, 'livros', $novoLivro);
-echo 'novo livro inserido com ID: ' . $idLivroNovo;
+
+$tipos_permitidos = ['image/jpeg', 'image/png', 'image/gif'];
+if (!in_array($_FILES['arquivo']['type'], $tipos_permitidos)) { 
+    echo "Tipo de arquivo não permitido. Por favor, envie uma imagem JPEG, PNG ou GIF.";
+    exit;
+}
+
+$tamanho_max = 1 * 1024 * 1024;
+if ($_FILES['arquivo']['size'] > $tamanho_max) {
+    echo "O arquivo é muito grande. O tamanho máximo permitido é de 1MB.";
+    exit;
+}
+
+$extensao = pathinfo($_FILES['arquivo']['name'], PATHINFO_EXTENSION);
+$novonome = "capa_".uniqid().".".$extensao;
+
+$dir = "uploads/";
+$caminho = $dir."$idLivroNovo/";
+$file = $caminho.$novonome;
+if (!is_dir($caminho)) {
+    mkdir($caminho, 0755);
+}
+if (move_uploaded_file($_FILES['arquivo']['tmp_name'], $file)) {
+    $capaUrl = $file;
+    update($pdo, 'livros', ['capa' => $capaUrl],
+    "id = $idLivroNovo");
+    echo "Livro inserido com sucesso! ID: $idLivroNovo<br>";
+    echo "<a href='select.php?id=$idLivroNovo'>Ver Livros</a>";
+} else {
+    echo "Erro ao enviar a imagem da capa.";
+}
